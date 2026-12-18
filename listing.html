@@ -3,51 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفاصيل الوحدة | عقارات النخبة</title>
-<meta name="description" content="تفاصيل الوحدة، السعر، المساحة، والمميزات. اطلب معاينة أو كلّمنا على واتساب.">
+<script>(function(){try{var l=localStorage.getItem('site_lang');if(l!=='en'&&l!=='ar')l='ar';var d=document.documentElement;d.setAttribute('lang',l);d.setAttribute('dir',l==='ar'?'rtl':'ltr');d.setAttribute('data-lang',l);if(l==='en'){setTimeout(function(){if(!d.hasAttribute('data-i18n-ready'))d.setAttribute('data-i18n-ready','1');},1200);}}catch(e){}})();</script>
+<title data-i18n="listing_title">تفاصيل الوحدة | Al-Taqwa Real Estate</title>
+<meta name="description" content="تفاصيل الوحدة، السعر، المساحة، والمميزات. اطلب معاينة أو كلّمنا على واتساب." data-i18n-content="listing_meta">
 <meta name="theme-color" content="#0e6b57">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e6b57'/%3E%3Cpath d='M8 15l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6h-6v6H9a1 1 0 0 1-1-1z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/i18n.js"></script>
 </head>
 <body data-page="listing">
-<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+<a class="skip-link" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
 
 <div class="topbar">
   <div class="container">
-    <span class="topbar__note">شقق ومحلات ومكاتب — في كل محافظات مصر</span>
-    <a href="tel:+201140016774" data-phone-link>اتصل: <span data-phone-display>0114 001 6774</span></a>
+    <span class="topbar__note" data-i18n="topbar_note">شقق ومحلات ومكاتب — في كل محافظات مصر</span>
+    <a href="tel:+201140016774" data-phone-link><span data-i18n="call_label">اتصل:</span> <span data-phone-display class="num">0114 001 6774</span></a>
   </div>
 </div>
 
 <header class="site-header">
   <div class="container">
     <a class="brand" href="index.html">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-      </span>
-      <span><span data-brand>عقارات النخبة</span><small>وسيط عقاري</small></span>
+      <span class="brand__mark" aria-hidden="true"><img src="assets/img/logo-mark.png" alt="" width="24" height="24"></span>
+      <span class="brand__text"><span data-brand>Al-Taqwa Real Estate</span><small data-i18n="brand_tagline">وسيط عقاري</small></span>
     </a>
-    <nav class="nav" aria-label="التنقل الرئيسي">
-      <a href="index.html">الرئيسية</a>
-      <a href="listings.html">كل الوحدات</a>
-      <a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A">محلات ومولات</a>
-      <a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">للإيجار</a>
-      <a href="contact.html">تواصل معنا</a>
+    <nav class="nav" aria-label="التنقل الرئيسي" data-i18n-aria="nav_aria">
+      <a href="index.html" data-i18n="nav_home">الرئيسية</a>
+      <a href="listings.html" data-i18n="nav_listings">كل الوحدات</a>
+      <a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A" data-i18n="nav_shops">محلات ومولات</a>
+      <a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1" data-i18n="nav_rent">للإيجار</a>
+      <a href="contact.html" data-i18n="nav_contact">تواصل معنا</a>
     </nav>
     <div class="header-cta">
-      <a class="btn btn--primary btn--sm" href="contact.html">اطلب وحدة</a>
-      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="فتح القائمة">
+      <div class="lang-switch" role="group" aria-label="اللغة" data-i18n-aria="lang_aria">
+        <button type="button" class="lang-switch__btn" data-lang-btn="ar" aria-pressed="true">AR</button>
+        <button type="button" class="lang-switch__btn" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn--primary btn--sm" href="contact.html" data-i18n="cta_request">اطلب وحدة</a>
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="فتح القائمة" data-i18n-aria="menu_open">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
   <div class="mobile-nav" id="mobile-nav">
     <ul>
-      <li><a href="index.html">الرئيسية</a></li>
-      <li><a href="listings.html">كل الوحدات</a></li>
-      <li><a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A">محلات ومولات</a></li>
-      <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">للإيجار</a></li>
-      <li><a href="contact.html">تواصل معنا</a></li>
+      <li><a href="index.html" data-i18n="nav_home">الرئيسية</a></li>
+      <li><a href="listings.html" data-i18n="nav_listings">كل الوحدات</a></li>
+      <li><a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A" data-i18n="nav_shops">محلات ومولات</a></li>
+      <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1" data-i18n="nav_rent">للإيجار</a></li>
+      <li><a href="contact.html" data-i18n="nav_contact">تواصل معنا</a></li>
     </ul>
   </div>
 </header>
@@ -56,9 +60,9 @@
   <section class="section section--tight">
     <div class="container">
       <div class="breadcrumbs">
-        <a href="index.html">الرئيسية</a> <span>/</span>
-        <a href="listings.html">كل الوحدات</a> <span>/</span>
-        <span id="crumb-title">تفاصيل الوحدة</span>
+        <a href="index.html" data-i18n="crumb_home">الرئيسية</a> <span>/</span>
+        <a href="listings.html" data-i18n="crumb_all">كل الوحدات</a> <span>/</span>
+        <span id="crumb-title" data-i18n="crumb_detail">تفاصيل الوحدة</span>
       </div>
       <div id="data-note" class="sample-note" hidden style="margin-bottom:14px"></div>
     </div>
@@ -67,9 +71,9 @@
   <section class="section" style="padding-top:0">
     <div class="container">
       <div class="empty" id="not-found" hidden>
-        <h3>الوحدة دي مش موجودة أو اتشالت</h3>
-        <p>يمكن الكود اللي في الرابط غلط، أو الوحدة اتباعت. شوف باقي الوحدات المتاحة.</p>
-        <a class="btn btn--primary" href="listings.html">كل الوحدات</a>
+        <h3 data-i18n="nf_title">الوحدة دي مش موجودة أو اتشالت</h3>
+        <p data-i18n="nf_body">يمكن الكود اللي في الرابط غلط، أو الوحدة اتباعت. شوف باقي الوحدات المتاحة.</p>
+        <a class="btn btn--primary" href="listings.html" data-i18n="nav_listings">كل الوحدات</a>
       </div>
 
       <div class="detail-layout" id="detail" hidden>
@@ -84,35 +88,35 @@
           </div>
 
           <div class="panel">
-            <h2>الوصف</h2>
+            <h2 data-i18n="panel_desc">الوصف</h2>
             <p id="l-desc" style="margin:0"></p>
           </div>
 
           <div class="panel">
-            <h2>المميزات</h2>
+            <h2 data-i18n="panel_features">المميزات</h2>
             <ul class="feature-list" id="l-features"></ul>
           </div>
 
           <div class="panel" id="lead-panel">
-            <h2>اطلب معاينة للوحدة دي</h2>
+            <h2 data-i18n="panel_lead">اطلب معاينة للوحدة دي</h2>
             <p class="hint" id="form-context" style="margin-bottom:14px"></p>
             <form data-lead-form class="form-grid form-grid--2" novalidate>
               <div class="alert" role="status" aria-live="polite"></div>
               <div class="field field--full">
-                <label for="l-name">الاسم بالكامل</label>
-                <input class="input" id="l-name" name="name" autocomplete="name" placeholder="مثال: أحمد محمود" required>
+                <label for="l-name" data-i18n="label_name">الاسم بالكامل</label>
+                <input class="input" id="l-name" name="name" autocomplete="name" placeholder="مثال: أحمد محمود" data-i18n-ph="ph_name" required>
               </div>
               <div class="field field--full">
-                <label for="l-phone">رقم الموبايل</label>
+                <label for="l-phone" data-i18n="label_phone">رقم الموبايل</label>
                 <input class="input" id="l-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
               </div>
               <div class="field field--full">
-                <label for="l-message">عايز تسأل عن حاجة؟ (اختياري)</label>
-                <textarea class="textarea" id="l-message" name="message" placeholder="مثال: ممكن معاينة يوم الجمعة بعد العصر؟"></textarea>
+                <label for="l-message" data-i18n="label_msg_opt">عايز تسأل عن حاجة؟ (اختياري)</label>
+                <textarea class="textarea" id="l-message" name="message" placeholder="مثال: ممكن معاينة يوم الجمعة بعد العصر؟" data-i18n-ph="ph_msg"></textarea>
               </div>
               <div class="field--full">
-                <button class="btn btn--primary btn--block" type="submit">ابعت طلب المعاينة</button>
-                <p class="hint" style="margin:8px 0 0">بياناتك بتوصل للمكتب على طول، ومش بتظهر لأي حد تاني.</p>
+                <button class="btn btn--primary btn--block" type="submit" data-i18n="btn_lead">ابعت طلب المعاينة</button>
+                <p class="hint" style="margin:8px 0 0" data-i18n="hint_privacy">بياناتك بتوصل للمكتب على طول، ومش بتظهر لأي حد تاني.</p>
               </div>
             </form>
           </div>
@@ -122,24 +126,24 @@
           <div class="aside-card">
             <div class="price-big" id="l-price"></div>
             <div class="price-sub" id="l-price-sub"></div>
-            <a class="btn btn--primary btn--block" href="#lead-panel">اطلب معاينة</a>
+            <a class="btn btn--primary btn--block" href="#lead-panel" data-i18n="btn_request_view">اطلب معاينة</a>
             <a class="btn btn--wa btn--block" id="l-wa" href="https://wa.me/" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.1 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-4.3-2.7 9 9 0 0 1-1.9-3.2c-.2-.6 0-1.3.3-1.7l.6-.6c.2-.2.5-.2.7.1l.9 1.6c.1.2.1.4 0 .6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.6 1.9 2.4 2.3.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.3.4.2.6Z"/></svg>
-              واتساب
+              <span data-i18n="wa">واتساب</span>
             </a>
             <a class="btn btn--ghost btn--block" id="l-call" href="tel:">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
-              اتصل بالمكتب
+              <span data-i18n="btn_call_office">اتصل بالمكتب</span>
             </a>
             <button class="btn btn--ghost btn--block" id="l-share" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-              مشاركة الوحدة
+              <span data-i18n="btn_share">مشاركة الوحدة</span>
             </button>
             <div class="agent-row">
-              <span class="avatar" aria-hidden="true">ن</span>
+              <span class="avatar" aria-hidden="true" data-i18n="avatar_initial">ن</span>
               <div>
-                <b data-brand>عقارات النخبة</b>
-                <span>بنرد من 10 ص لـ 10 م</span>
+                <b data-brand>Al-Taqwa Real Estate</b>
+                <span data-i18n="hours_short">بنرد من 10 ص لـ 10 م</span>
               </div>
             </div>
           </div>
@@ -149,10 +153,10 @@
       <section class="section" id="similar-section" hidden>
         <div class="section-head">
           <div>
-            <h2>وحدات مشابهة</h2>
-            <p>في نفس المحافظة أو نفس النوع.</p>
+            <h2 data-i18n="similar_title">وحدات مشابهة</h2>
+            <p data-i18n="similar_sub">في نفس المحافظة أو نفس النوع.</p>
           </div>
-          <a class="btn btn--ghost btn--sm" href="listings.html">كل الوحدات</a>
+          <a class="btn btn--ghost btn--sm" href="listings.html" data-i18n="nav_listings">كل الوحدات</a>
         </div>
         <div class="grid-listings" id="similar"></div>
       </section>
@@ -164,31 +168,30 @@
   <div class="container">
     <div class="footer-grid">
       <div>
-        <h3 data-brand>عقارات النخبة</h3>
-        <p>وسيط عقاري بيشتغل في كل محافظات مصر: شقق، فلل، محلات جوه المولات، ومكاتب إدارية.</p>
-        <p class="sample-note" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dfe9ec">الوحدات المعروضة حاليًا بيانات تجريبية للعرض، وبتتغيّر من جوجل شيت.</p>
+        <h3 data-brand>Al-Taqwa Real Estate</h3>
+        <p data-i18n="footer_about">وسيط عقاري بيشتغل في كل محافظات مصر: شقق، فلل، محلات جوه المولات، ومكاتب إدارية.</p>
       </div>
       <div class="footer-col">
-        <h3>روابط</h3>
+        <h3 data-i18n="footer_links">روابط</h3>
         <ul>
-          <li><a href="index.html">الرئيسية</a></li>
-          <li><a href="listings.html">كل الوحدات</a></li>
-          <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">وحدات للإيجار</a></li>
-          <li><a href="contact.html">تواصل معنا</a></li>
+          <li><a href="index.html" data-i18n="nav_home">الرئيسية</a></li>
+          <li><a href="listings.html" data-i18n="nav_listings">كل الوحدات</a></li>
+          <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1" data-i18n="footer_rent">وحدات للإيجار</a></li>
+          <li><a href="contact.html" data-i18n="nav_contact">تواصل معنا</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>تواصل</h3>
+        <h3 data-i18n="footer_contact">تواصل</h3>
         <ul>
-          <li><a data-phone-link href="tel:"><span data-phone-display></span></a></li>
-          <li><a data-wa-link href="https://wa.me/">واتساب</a></li>
-          <li><a data-email href="#">البريد الإلكتروني</a></li>
+          <li><a data-phone-link href="tel:"><span data-phone-display class="num"></span></a></li>
+          <li><a data-wa-link href="https://wa.me/" data-i18n="footer_whatsapp">واتساب</a></li>
+          <li><a data-email href="#" data-i18n="footer_email">البريد الإلكتروني</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span id="year">2026</span> <span data-brand>عقارات النخبة</span> — كل الحقوق محفوظة</span>
-      <span>صفحات سريعة، بدون إعلانات</span>
+      <span>© <span id="year">2026</span> <span data-brand>Al-Taqwa Real Estate</span> — <span data-i18n="footer_rights">كل الحقوق محفوظة</span></span>
+      <span data-i18n="footer_fast">صفحات سريعة، بدون إعلانات</span>
     </div>
   </div>
 </footer>

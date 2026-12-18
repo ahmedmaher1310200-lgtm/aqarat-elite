@@ -128,6 +128,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: grid; place-items: center; color: #fff; box-shadow: var(--shadow-sm);
 }
 .brand__mark svg { width: 21px; height: 21px; }
+.brand__mark img { width: 26px; height: 26px; object-fit: contain; display: block; }
 .brand small { display: block; font-size: .68rem; font-weight: 600; color: var(--ink-soft); line-height: 1.2; }
 
 .nav { margin-inline-start: auto; display: none; align-items: center; gap: 4px; }
@@ -628,3 +629,47 @@ html[data-ready] .detail-layout, html[data-ready] .grid-listings { opacity: 1; t
   background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
 .switch-row input { accent-color: var(--brand); width: 15px; height: 15px; }
 .switch-row[hidden] { display: none; }
+
+/* ==========================================================================
+   مفتاح اللغة (AR / EN) + دعم الإنجليزية LTR
+   ========================================================================== */
+html[data-lang="en"]:not([data-i18n-ready]) body { visibility: hidden; }
+
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  box-shadow: var(--shadow-sm); flex: 0 0 auto;
+}
+.lang-switch__btn {
+  font-family: inherit; font-size: .76rem; font-weight: 800; letter-spacing: .03em;
+  line-height: 1; padding: 7px 9px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-soft); cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.lang-switch__btn:hover { color: var(--brand); }
+.lang-switch__btn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.lang-switch__btn[aria-pressed="true"]:hover { color: #fff; }
+
+.brand__text { min-width: 0; }
+.brand__text > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand__text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 430px) {
+  .brand { font-size: 1rem; gap: 8px; }
+  .brand small { font-size: .62rem; }
+  .site-header .container { gap: 8px; }
+  .lang-switch__btn { padding: 7px 7px; font-size: .72rem; }
+}
+
+/* السهم في القوائم المنسدلة يفضل في الناحية الصح في كل اتجاه */
+html[dir="ltr"] .select {
+  background-position: right 12px center;
+  padding-inline-start: 12px;
+  padding-inline-end: 34px;
+}
+
+/* العناصر المخفية تفضل مخفية (display في الكلاسات بيتغلب على hidden) */
+[hidden] { display: none !important; }
+
+/* إخفاء ملاحظة مصدر البيانات نهائيًا */
+#data-note{display:none !important}
