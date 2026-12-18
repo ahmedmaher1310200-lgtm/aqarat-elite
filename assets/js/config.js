@@ -35,8 +35,7 @@ SHEET_ID: '1_KCl6E3TCcECcHL3AqcisIZEVPCLV1n4zCIVLEda6vQ',
   //    لو حطيت رابط هنا، الموقع هياخد منه الوحدات ويبعتله الطلبات
   //    بدل الخيارين اللي فوق. سيبه فاضي في الحالة العادية.
   // ============================================================
-  API_URL: '',
-
+API_URL: 'https://script.google.com/macros/s/AKfycbwHB0Vh1-GMNf_CViKlxtDJDqBylZ2AwY_NUBvD31Wrzm77K92OFH1rpKTCIxpEaUs/exec',
   // مدة الكاش (بالملي ثانية) قبل ما الموقع يقرأ الوحدات تاني
   CACHE_MS: 180000,
 
