@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كل الوحدات | عقارات النخبة</title>
+<meta name="description" content="اتفرج على كل الوحدات المتاحة: شقق وفلل للبيع والإيجار، محلات داخل المولات، ومكاتب إدارية في كل محافظات مصر.">
+<meta name="theme-color" content="#0e6b57">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e6b57'/%3E%3Cpath d='M8 15l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6h-6v6H9a1 1 0 0 1-1-1z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="listings">
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<div class="topbar">
+  <div class="container">
+    <span class="topbar__note">شقق ومحلات ومكاتب — في كل محافظات مصر</span>
+    <a href="tel:+201140016774" data-phone-link>اتصل: <span data-phone-display>0114 001 6774</span></a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      </span>
+      <span><span data-brand>عقارات النخبة</span><small>وسيط عقاري</small></span>
+    </a>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="index.html">الرئيسية</a>
+      <a href="listings.html">كل الوحدات</a>
+      <a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A">محلات ومولات</a>
+      <a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">للإيجار</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn--primary btn--sm" href="contact.html">اطلب وحدة</a>
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="فتح القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav">
+    <ul>
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="listings.html">كل الوحدات</a></li>
+      <li><a href="listings.html?type=%D9%85%D8%AD%D9%84%20%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A">محلات ومولات</a></li>
+      <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">للإيجار</a></li>
+      <li><a href="contact.html">تواصل معنا</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section section--tight">
+    <div class="container">
+      <div class="breadcrumbs"><a href="index.html">الرئيسية</a> <span>/</span> <span>كل الوحدات</span></div>
+      <div class="section-head" style="margin-bottom:12px">
+        <div>
+          <h1 style="margin-bottom:4px">كل الوحدات المتاحة</h1>
+          <p>فلتر بالمحافظة والمنطقة والسعر وعدد الغرف، وشوف اللي يناسبك.</p>
+        </div>
+      </div>
+      <div id="data-note" class="sample-note" hidden style="margin-bottom:18px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="listings-layout">
+        <aside class="filters" aria-label="فلتر الوحدات">
+          <div class="filters__head">
+            <h2>فلتر النتائج</h2>
+            <button class="chip filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-body" type="button">إظهار الفلاتر</button>
+          </div>
+          <form id="filters-form">
+            <div class="filters__body is-collapsed" id="filters-body">
+              <div class="field">
+                <label for="f-q">بحث بالكلام</label>
+                <input class="input" id="f-q" type="search" placeholder="مثال: مول، فيلا، الزقازيق">
+              </div>
+              <div class="field">
+                <label for="f-gov">المحافظة</label>
+                <select class="select" id="f-gov"><option value="">كل المحافظات</option></select>
+              </div>
+              <div class="field">
+                <label for="f-area">المنطقة</label>
+                <select class="select" id="f-area"><option value="">كل المناطق</option></select>
+              </div>
+              <div class="field">
+                <span class="label">الغرض</span>
+                <div class="chips" data-chips="purpose">
+                  <button type="button" class="chip" data-value="بيع" aria-pressed="false">بيع</button>
+                  <button type="button" class="chip" data-value="إيجار" aria-pressed="false">إيجار</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">نوع الوحدة</span>
+                <div class="chips" data-chips="type">
+                  <button type="button" class="chip" data-value="شقة" aria-pressed="false">شقة</button>
+                  <button type="button" class="chip" data-value="فيلا" aria-pressed="false">فيلا</button>
+                  <button type="button" class="chip" data-value="محل تجاري" aria-pressed="false">محل</button>
+                  <button type="button" class="chip" data-value="مكتب" aria-pressed="false">مكتب</button>
+                  <button type="button" class="chip" data-value="أرض" aria-pressed="false">أرض</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label">السعر (ج.م)</span>
+                <div class="range-row">
+                  <input class="input" id="f-min" type="number" min="0" step="1000" placeholder="من" inputmode="numeric">
+                  <input class="input" id="f-max" type="number" min="0" step="1000" placeholder="لحد" inputmode="numeric">
+                </div>
+                <span class="hint">مثال: من 500,000 لحد 5,000,000</span>
+              </div>
+              <div class="field">
+                <label for="f-rooms">أقل عدد غرف</label>
+                <select class="select" id="f-rooms"><option value="">أي عدد</option></select>
+              </div>
+              <button class="btn btn--primary btn--block" id="f-apply" type="submit">طبّق الفلتر</button>
+              <button class="btn btn--ghost btn--block" id="f-reset" type="button" style="margin-top:8px">مسح الفلاتر</button>
+            </div>
+          </form>
+        </aside>
+
+        <div>
+          <div class="results-bar">
+            <p id="result-count">جاري تحميل الوحدات…</p>
+            <select class="select" id="f-sort" aria-label="ترتيب النتائج">
+              <option value="featured">الأحدث والأهم</option>
+              <option value="price-asc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc">السعر: من الأعلى للأقل</option>
+              <option value="size-desc">المساحة: من الأكبر للأصغر</option>
+            </select>
+          </div>
+          <div class="grid-listings" id="results"></div>
+          <div class="empty" id="empty" hidden>
+            <h3>مفيش وحدات مطابقة للفلتر ده</h3>
+            <p>جرّب توسّع نطاق السعر أو تشيل فلتر المحافظة.</p>
+            <button class="btn btn--ghost" type="button" onclick="document.getElementById('f-reset').click()">مسح الفلاتر</button>
+          </div>
+          <div style="text-align:center;margin-top:20px">
+            <button class="btn btn--ghost" id="more" type="button" hidden>اعرض وحدات أكتر</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>مش لاقي اللي بتدور عليه؟</h2>
+          <p>قولنا عايز إيه بالظبط وإحنا ندوّرلك ونتواصل معاك.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn--ghost" href="contact.html">ابعت طلب مخصص</a>
+          <a class="btn btn--wa" data-wa-link href="https://wa.me/">واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h3 data-brand>عقارات النخبة</h3>
+        <p>وسيط عقاري بيشتغل في كل محافظات مصر: شقق، فلل، محلات جوه المولات، ومكاتب إدارية.</p>
+        <p class="sample-note" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dfe9ec">الوحدات المعروضة حاليًا بيانات تجريبية للعرض، وبتتغيّر من جوجل شيت.</p>
+      </div>
+      <div class="footer-col">
+        <h3>روابط</h3>
+        <ul>
+          <li><a href="index.html">الرئيسية</a></li>
+          <li><a href="listings.html">كل الوحدات</a></li>
+          <li><a href="listings.html?purpose=%D8%A5%D9%8A%D8%AC%D8%A7%D8%B1">وحدات للإيجار</a></li>
+          <li><a href="contact.html">تواصل معنا</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>تواصل</h3>
+        <ul>
+          <li><a data-phone-link href="tel:"><span data-phone-display></span></a></li>
+          <li><a data-wa-link href="https://wa.me/">واتساب</a></li>
+          <li><a data-email href="#">البريد الإلكتروني</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> <span data-brand>عقارات النخبة</span> — كل الحقوق محفوظة</span>
+      <span>صفحات سريعة، بدون إعلانات</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/chat.js"></script>
+</body>
+</html>
