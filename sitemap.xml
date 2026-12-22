@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.altaqwa-realestate.com/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/listings.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/listings.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/listings.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/listing.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/listing.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/listing.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/projects.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/projects.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/projects.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/project.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/project.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/project.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/areas.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/areas.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/areas.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/area.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/area.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/area.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/favorites.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/favorites.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/favorites.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/compare.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/compare.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/compare.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/account.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/account.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/account.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/contact.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/contact.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/contact.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/privacy.html?lang=en"/>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.altaqwa-realestate.com/listing.html?code=CAI-201</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://www.altaqwa-realestate.com/listing.html?code=CAI-201"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.altaqwa-realestate.com/listing.html?code=CAI-201?lang=en"/>
+    <changefreq>daily</changefreq>
+  </url>
+</urlset>

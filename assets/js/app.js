@@ -6,7 +6,7 @@
 
   /* ---------------- الإعدادات ---------------- */
   var CFG = Object.assign({
-    BRAND: 'عقارات النخبة',
+    BRAND: 'Al-Taqwa Real Estate',
     WHATSAPP: '',
     PHONE_DISPLAY: '',
     EMAIL: '',
@@ -17,6 +17,9 @@
     CACHE_MS: 180000,
     HOME_LIMIT: 6
   }, window.SITE_CONFIG || {});
+
+  var I18N = window.I18N || { lang: 'ar', t: function (k, d) { return d == null ? '' : d; }, onChange: function () {} };
+  function T(key, fallback, vars) { return I18N.t(key, fallback, vars); }
 
   var CACHE_KEY = 're_listings_cache_v1';
   var STATE = { listings: [], source: 'sample', error: '' };
@@ -50,20 +53,64 @@
       .toLowerCase();
   }
 
+  /* السعر بيظهر كرقم + ج.م فقط — مفيش أي لاحقة إيجار على الموقع */
   function priceLabel(l) {
-    var base = fmt(l.price) + ' ج.م';
-    if (l.purpose === 'إيجار') {
-      if (l.period === 'سنوي') return base + ' / سنويًا';
-      if (l.period === 'يومي') return base + ' / يوميًا';
-      return base + ' / شهريًا';
+    if (!(num(l.price) > 0)) return T('price_on_request', 'السعر عند الطلب');
+    return fmt(l.price) + T('currency', ' ج.م');
+  }
+  function purposeText(p) { return p === 'إيجار' ? T('purpose_rent', 'إيجار') : T('purpose_sale', 'بيع'); }
+  function isRent(l) { return String(l && l.purpose || '').indexOf('إيجار') > -1; }
+  /* الإيجار اتشال من الموقع بالكامل: أي وحدة غرضها إيجار مبتوصلش للواجهة خالص.
+     الفلترة هنا في طبقة البيانات عشان محدش يقدر يرجّعها من أي مسار. */
+  function dropRent(list) {
+    return (list || []).filter(function (l) { return !isRent(l); });
+  }
+  function isAvailable(l) { return String(l && l.status || '').trim() === 'متاح'; }
+
+  /* ---------------- صور الوحدة (لحد 20 صورة) ---------------- */
+  function driveImg(u) {
+    var m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([-\w]{20,})/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600';
+    return String(u);
+  }
+  function imageList(o, single) {
+    var raw = [];
+    function push(v) {
+      if (v == null) return;
+      if (Object.prototype.toString.call(v) === '[object Array]') { v.forEach(push); return; }
+      String(v).split(/[\n\r,;|]+/).forEach(function (u) { var s = u.trim(); if (s) raw.push(s); });
     }
-    return base;
+    push(o.images); push(o['صور الوحدة']); push(o.photos); push(o.gallery); push(o.image_urls); push(single);
+    var out = [], seen = {};
+    raw.forEach(function (u) {
+      u = driveImg(u);
+      if (!/^https?:\/\//i.test(u)) return;
+      if (seen[u]) return;
+      seen[u] = 1;
+      out.push(u);
+    });
+    return out.slice(0, 20);
+  }
+  function imagesOf(l) {
+    if (!l) return [];
+    if (l.images && l.images.length) return l.images;
+    if (l.image) return [l.image];
+    return [];
+  }
+  var FALLBACK_PHOTOS = ['assets/img/u1.jpg', 'assets/img/u2.jpg', 'assets/img/u3.jpg', 'assets/img/u4.jpg'];
+  function fallbackPhoto(l) { return FALLBACK_PHOTOS[hash(String(l && l.code || '')) % FALLBACK_PHOTOS.length]; }
+  function statusText(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (s === 'متاح') return T('status_available', 'متاح');
+    if (s === 'محجوز') return T('status_reserved', 'محجوز');
+    if (s === 'مباع' || s === 'تم البيع') return T('status_sold', 'مباع');
+    return s;
   }
   function shortPrice(l) {
     var p = num(l.price);
     if (p >= 1000000) {
       var m = p / 1000000;
-      return (Math.round(m * 100) / 100) + ' مليون';
+      return (Math.round(m * 100) / 100) + T('million', ' مليون');
     }
     return fmt(p);
   }
@@ -74,18 +121,9 @@
   }
   function telLink() { return 'tel:+' + String(CFG.WHATSAPP || '').replace(/\D/g, ''); }
 
-  /* ---------------- أيقونات SVG ---------------- */
-  var ICON = {
-    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
-    bed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6"/><path d="M2 18h20M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>',
-    bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3Z"/><path d="M6 12V6a2 2 0 0 1 3.5-1.3"/><path d="M6 20l-1 2M18 20l1 2"/></svg>',
-    area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5M21 16v5h-5M16 3h5v5M8 21H3v-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>',
-    wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.1 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-4.3-2.7 9 9 0 0 1-1.9-3.2c-.2-.6 0-1.3.3-1.7l.6-.6c.2-.2.5-.2.7.1l.9 1.6c.1.2.1.4 0 .6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.6 1.9 2.4 2.3.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.3.4.2.6Z"/></svg>',
-    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>'
-  };
-
+  /* ---------------- أيقونات SVG (Bootstrap Icons) ---------------- */
+  var ICO = window.ICO || { ico: function () { return ''; }, paths: {} };
+  function icon(name, cls) { return ICO.ico(name, cls); }
   /* ---------------- صور بديلة مرسومة (بدون أي صور مدفوعة) ---------------- */
   var THEMES = [
     { c1: '#e3f1ec', c2: '#a9cfc1', c3: '#3f7f6d' },
@@ -113,7 +151,7 @@
     var r = rng(seed);
     var t = THEMES[seed % THEMES.length];
     var id = 'g' + (seed % 99999);
-    var s = '<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="صورة توضيحية للوحدة">';
+    var s = '<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(T('img_alt', 'صورة توضيحية للوحدة')) + '">';
     s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0.3" y2="1">';
     s += '<stop offset="0" stop-color="' + t.c1 + '"/><stop offset="1" stop-color="' + t.c2 + '"/></linearGradient></defs>';
     s += '<rect width="400" height="250" fill="url(#' + id + ')"/>';
@@ -176,12 +214,60 @@
     s += '</svg>';
     return s;
   }
+  function placeholderFor(l) {
+    var th = THEMES[hash(l.code) % THEMES.length];
+    return '<div class="ph" style="--c1:' + th.c1 + ';--c2:' + th.c2 + '">' + phSvg(l) +
+      '<span class="ph__tag">' + esc(T('img_tag', 'صورة توضيحية')) + '</span></div>';
+  }
+  function fallbackMedia(l, withTag) {
+    var th = THEMES[hash(l.code) % THEMES.length];
+    return '<div class="ph" style="--c1:' + th.c1 + ';--c2:' + th.c2 + '">' +
+      respImg(fallbackPhoto(l), T('img_alt', 'صورة توضيحية للوحدة')) +
+      (withTag === false ? '' : '<span class="ph__tag">' + esc(T('img_tag', 'صورة توضيحية')) + '</span>') + '</div>';
+  }
+  /* صورة متجاوبة: WebP + مقاسات مناسبة للكارت */
+  var RESP = ['u1', 'u2', 'u3', 'u4'];
+  function respImg(src, alt, code, fb, eager) {
+    var name = String(src || '').split('/').pop().replace(/\.(jpg|jpeg|png|webp)$/i, '');
+    var common = ' alt="' + esc(alt || '') + '"' + (code ? ' data-img-code="' + esc(code) + '"' : '') +
+      (fb ? ' data-fb="' + esc(fb) + '"' : '') + (eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"');
+    if (RESP.indexOf(name) === -1) return '<img src="' + esc(src) + '"' + common + '>';
+    var jpg = [480, 900].map(function (w) { return 'assets/img/r/' + name + '-' + w + '.jpg ' + w + 'w'; }).join(', ');
+    var webp = [480, 900].map(function (w) { return 'assets/img/r/' + name + '-' + w + '.webp ' + w + 'w'; }).join(', ');
+    var sizes = '(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 380px';
+    return '<picture><source type="image/webp" srcset="' + webp + '" sizes="' + sizes + '">' +
+      '<img src="' + esc(src) + '" srcset="' + jpg + '" sizes="' + sizes + '"' + common + '></picture>';
+  }
+
   function mediaMarkup(l, withTag) {
-    if (l.image) {
-      return '<img src="' + esc(l.image) + '" alt="' + esc(l.title) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover">';
+    var imgs = imagesOf(l);
+    var fb = fallbackPhoto(l);
+    if (!imgs.length) return fallbackMedia(l, withTag);
+    if (imgs.length === 1) {
+      return respImg(imgs[0], l.title, l.code, fb);
     }
-    return '<div class="ph" style="--c1:' + THEMES[hash(l.code) % THEMES.length].c1 + ';--c2:' + THEMES[hash(l.code) % THEMES.length].c2 + '">' +
-      phSvg(l) + (withTag === false ? '' : '<span class="ph__tag">صورة توضيحية</span>') + '</div>';
+    var out = '<div class="card__strip" data-strip>' + imgs.map(function (u) {
+      return respImg(u, l.title, l.code, fb);
+    }).join('') + '</div>';
+    out += '<div class="card__dots" data-dots>' + imgs.map(function (u, i) {
+      return '<i' + (i === 0 ? ' class="is-on"' : '') + '></i>';
+    }).join('') + '</div>';
+    return out;
+  }
+
+  /* ---------------- المفضلة (localStorage) ---------------- */
+  var FAV_KEY = 're_favs_v1';
+  function favMap() {
+    try { var v = JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function isFav(code) { return !!favMap()[String(code)]; }
+  function toggleFav(code) {
+    var m = favMap();
+    var on = !m[String(code)];
+    if (on) m[String(code)] = 1; else delete m[String(code)];
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(m)); } catch (e) {}
+    return on;
   }
 
   /* ---------------- قراءة البيانات ---------------- */
@@ -203,6 +289,8 @@
     image: ['الصورة', 'صورة', 'image', 'رابط الصورة', 'صوره'],
     status: ['الحالة', 'حالة', 'status', 'الحاله'],
     featured: ['مميز', 'مميزة', 'featured'],
+    installment: ['القسط الشهري', 'قسط شهري', 'القسط', 'installment', 'monthly installment', 'monthly'],
+    downpayment: ['المقدم', 'مقدم', 'الدفعة المقدمة', 'downpayment', 'down payment', 'down'],
     phone: ['الهاتف', 'تليفون', 'phone', 'رقم التواصل']
   };
   function headerKey(label) {
@@ -275,7 +363,7 @@
     if (!title && !code) return null;
     var l = {
       code: code || ('RE-' + (100 + index)),
-      title: title || ('وحدة كود ' + code),
+      title: title || (T('unit_default_title', 'وحدة كود ') + code),
       type: String(o.type || 'شقة').trim(),
       purpose: String(o.purpose || 'بيع').trim(),
       governorate: String(o.governorate || 'مصر').trim(),
@@ -288,14 +376,30 @@
       floor: String(o.floor || '').trim(),
       description: String(o.description || '').trim(),
       features: String(o.features || '').split(/[,،\n;]/).map(function (f) { return f.trim(); }).filter(Boolean),
-      image: String(o.image || '').trim(),
+      image: '',
+      images: [],
       status: String(o.status || 'متاح').trim(),
       featured: /^(نعم|yes|true|1|مميز)$/i.test(String(o.featured || '').trim()) ? 'نعم' : 'لا',
+      installment: num(o.installment),
+      downpayment: num(o.downpayment != null && o.downpayment !== '' ? o.downpayment : o.down_payment),
       phone: String(o.phone || '').trim()
     };
     if (l.purpose.indexOf('ايجار') > -1) l.purpose = 'إيجار';
     if (l.purpose.indexOf('بيع') > -1) l.purpose = 'بيع';
+    l.images = imageList(o, o.image);
+    l.image = l.images.length ? l.images[0] : '';
     return l;
+  }
+
+  function snapshotListings() {
+    var snap = window.SNAPSHOT_LISTINGS;
+    if (!snap || !snap.length) return null;
+    var out = [];
+    for (var i = 0; i < snap.length; i++) {
+      var l = normalizeListing(snap[i], i);
+      if (l) out.push(l);
+    }
+    return out.length ? out : null;
   }
 
   function readCache() {
@@ -310,13 +414,22 @@
   }
   function writeCache(listings) {
     try {
-      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), listings: listings }));
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), listings: dropRent(listings) }));
     } catch (e) { /* تجاهل */ }
   }
 
   function loadListings(force) {
     var cached = !force && readCache();
-    if (cached) { STATE.listings = cached; STATE.source = 'sheet'; return Promise.resolve(STATE); }
+    if (cached) { STATE.listings = dropRent(cached); STATE.source = 'sheet'; return Promise.resolve(STATE); }
+    /* لقطة البناء: الشل والكروت بيظهروا فورًا، وبعدها بنحدّث من الشيت */
+    if (!force) {
+      var snap = snapshotListings();
+      if (snap) {
+        STATE.listings = dropRent(snap);
+        STATE.source = 'sheet';
+        STATE.fromSnapshot = true;
+      }
+    }
     var url = CFG.API_URL ? listingsUrl(force) : (CFG.SHEET_ID ? sheetUrl() : '');
     if (!url) {
       useSample('مفيش مصدر بيانات متظبط');
@@ -336,47 +449,71 @@
         var list = CFG.API_URL ? parseApi(data) : parseGviz(data);
         if (!list.length) throw new Error('مفيش وحدات في الشيت');
         writeCache(list);
-        STATE.listings = list;
+        STATE.listings = dropRent(list);
         STATE.source = 'sheet';
         STATE.error = '';
         return STATE;
       })
       .catch(function (err) {
-        useSample(err && err.message ? err.message : 'تعذّر قراءة الوحدات');
+        var msg = err && err.message ? err.message : 'تعذّر قراءة الوحدات';
+        /* لو عندنا لقطة قديمة بنعرضها ونقول إنها آخر تحديث */
+        if (STATE.listings.length && STATE.fromSnapshot) {
+          STATE.source = 'sheet';
+          STATE.error = msg;
+          return STATE;
+        }
+        STATE.listings = [];
+        STATE.source = 'error';
+        STATE.error = msg;
         return STATE;
       });
   }
 
   function useSample(msg) {
-    STATE.listings = (window.SAMPLE_LISTINGS || []).map(function (x) { return normalizeListing(x, 0); });
+    STATE.listings = dropRent((window.SAMPLE_LISTINGS || []).map(function (x) { return normalizeListing(x, 0); }));
     STATE.source = 'sample';
     STATE.error = msg || '';
+  }
+
+  /* رسالة صريحة + واتساب لو الشيت وقع ومفيش أي بيانات */
+  function errorNote() {
+    return '<div class="data-error" role="status">' +
+      icon('warn') +
+      '<div><b>' + esc(T('err_data_t', 'الوحدات مش راضية تتحمّل دلوقتي')) + '</b>' +
+      '<span>' + esc(T('err_data_b', 'مش بنعرض أرقام قديمة أو وهمية. جرّب تحديث الصفحة، أو كلمنا على واتساب ونبعتلك المتاح حالًا.')) + '</span></div>' +
+      '<a class="btn btn--wa btn--sm" data-wa-link href="https://wa.me/" target="_blank" rel="noopener">' + icon('wa') +
+      '<span>' + esc(T('wa', 'واتساب')) + '</span></a></div>';
   }
 
   /* ---------------- كارت الوحدة ---------------- */
   function card(l, opts) {
     opts = opts || {};
-    var badges = '<span class="badge ' + (l.purpose === 'إيجار' ? 'badge--rent' : 'badge--sale') + '">' + esc(l.purpose) + '</span>';
-    if (STATE.source === 'sample') badges += '<span class="badge badge--sample">بيانات تجريبية</span>';
-    if (l.status && l.status !== 'متاح') badges += '<span class="badge">' + esc(l.status) + '</span>';
+    var badges = '';
+    if (!isRent(l)) badges += '<span class="badge badge--sale">' + esc(T('purpose_sale_badge', 'للبيع')) + '</span>';
+    if (l.status && l.status !== 'متاح') badges += '<span class="badge">' + esc(statusText(l.status)) + '</span>';
+    if (STATE.source === 'sample') badges += '<span class="badge badge--sample">' + esc(T('badge_sample', 'بيانات تجريبية')) + '</span>';
     var meta = '';
-    if (l.rooms) meta += '<li>' + ICON.bed + '<span class="num">' + l.rooms + '</span> غرف</li>';
-    if (l.baths) meta += '<li>' + ICON.bath + '<span class="num">' + l.baths + '</span> حمام</li>';
-    if (l.size) meta += '<li>' + ICON.area + '<span class="num">' + l.size + '</span> م²</li>';
+    if (l.rooms) meta += '<li>' + icon('rooms') + '<span class="num">' + l.rooms + '</span> ' + esc(T('unit_rooms', 'غرف')) + '</li>';
+    if (l.baths) meta += '<li>' + icon('bath') + '<span class="num">' + l.baths + '</span> ' + esc(T('unit_baths', 'حمام')) + '</li>';
+    if (l.size) meta += '<li>' + icon('area') + '<span class="num">' + l.size + '</span> ' + esc(T('unit_sqm', 'م²')) + '</li>';
+    var fav = isFav(l.code);
     return '' +
       '<article class="card">' +
         '<div class="card__media">' +
-          '<div class="card__badges">' + badges + '</div>' +
           mediaMarkup(l) +
+          '<div class="card__badges">' + badges + '</div>' +
+          '<button class="card__fav" type="button" data-fav="' + esc(l.code) + '" aria-pressed="' + (fav ? 'true' : 'false') + '"' +
+            ' aria-label="' + esc(fav ? T('fav_remove', 'شيل من المفضلة') : T('fav_add', 'أضف للمفضلة')) + '">' + icon(fav ? 'heartFill' : 'heart') + '</button>' +
         '</div>' +
         '<div class="card__body">' +
-          '<div class="card__price"><b>' + esc(priceLabel(l)) + '</b></div>' +
+          '<div class="card__price">' + esc(priceLabel(l)) + '</div>' +
           '<h3 class="card__title"><a href="' + listingUrl(l) + '">' + esc(l.title) + '</a></h3>' +
-          '<p class="card__loc">' + ICON.pin + '<span>' + esc(l.governorate) + (l.area ? ' • ' + esc(l.area) : '') + '</span></p>' +
+          '<p class="card__loc">' + icon('pin') + '<span>' + esc(l.governorate) + (l.area ? ' • ' + esc(l.area) : '') + '</span></p>' +
           (meta ? '<ul class="meta">' + meta + '</ul>' : '') +
           '<div class="card__foot">' +
-            '<a class="btn btn--ghost btn--sm" href="' + listingUrl(l) + '">التفاصيل</a>' +
-            '<span class="hint">كود <span class="num">' + esc(l.code) + '</span></span>' +
+            '<a class="btn btn--navy btn--sm" href="' + listingUrl(l) + '">' + esc(T('btn_details', 'التفاصيل')) + icon('arrowLeft', 'ico--dir') + '</a>' +
+            '<button class="card__cmp" type="button" data-cmp="' + esc(l.code) + '" aria-pressed="false">' +
+              icon('grid') + '<span data-cmp-label>' + esc(T('cmp_add', 'قارن')) + '</span></button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -387,16 +524,21 @@
     var el = $('#data-note');
     if (!el) return;
     if (STATE.source === 'sheet') {
+      el.hidden = true;
+      el.innerHTML = '';
+    } else if (STATE.source === 'error') {
       el.className = 'sample-note';
-      el.style.background = 'rgba(23,121,95,.1)';
-      el.style.borderColor = 'rgba(23,121,95,.3)';
-      el.style.color = '#0d5a45';
-      el.innerHTML = '<strong>البيانات محدّثة من جوجل شيت</strong> — أي تعديل في الشيت بيظهر هنا تلقائيًا.';
+      el.innerHTML = errorNote();
+      el.hidden = false;
+      var wa = el.querySelector('[data-wa-link]');
+      if (wa) wa.href = waLink(T('wa_general', 'مرحبًا، عايز أستفسر عن وحدات متاحة عندكم.'));
+    } else if (STATE.fromSnapshot) {
+      el.className = 'sample-note';
+      el.innerHTML = icon('info') + '<span>' + T('note_snapshot', 'الأسعار والوحدات من آخر تحديث. بنحدّثها من الشيت كل دقيقة.') + '</span>';
       el.hidden = false;
     } else {
       el.className = 'sample-note';
-      el.innerHTML = '<strong>بيانات تجريبية</strong> — الوحدات اللي تحت وهمية للعرض فقط. ' +
-        'عشان تظهر وحداتك الحقيقية، اربط جوجل شيت من ملف <span class="num">assets/js/config.js</span>.';
+      el.innerHTML = icon('info') + '<span>' + T('note_sample', '<strong>بيانات تجريبية</strong> — الوحدات اللي تحت وهمية للعرض فقط.') + '</span>';
       el.hidden = false;
     }
   }
@@ -410,13 +552,13 @@
 
     if (govSelect) {
       var govs = uniq(STATE.listings.map(function (l) { return l.governorate; }));
-      govSelect.innerHTML = '<option value="">كل المحافظات</option>' + govs.map(function (g) {
+      govSelect.innerHTML = '<option value="">' + esc(T('opt_all_gov', 'كل المحافظات')) + '</option>' + govs.map(function (g) {
         return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
       }).join('');
     }
     if (typeSelect) {
       var types = uniq(STATE.listings.map(function (l) { return l.type; }));
-      typeSelect.innerHTML = '<option value="">كل الأنواع</option>' + types.map(function (t) {
+      typeSelect.innerHTML = '<option value="">' + esc(T('opt_all_types', 'كل الأنواع')) + '</option>' + types.map(function (t) {
         return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
       }).join('');
     }
@@ -426,20 +568,28 @@
         return 0;
       }).slice(0, CFG.HOME_LIMIT);
       featured.innerHTML = list.map(function (l) { return card(l); }).join('');
+      initRail(featured);
     }
     if (stats) {
       var count = STATE.listings.length;
       var govCount = uniq(STATE.listings.map(function (l) { return l.governorate; })).length;
-      var rent = STATE.listings.filter(function (l) { return l.purpose === 'إيجار'; }).length;
+      var areaCount = uniq(STATE.listings.map(function (l) { return l.area; }).filter(Boolean)).length;
+      var clinics = STATE.listings.filter(function (l) { return String(l.type).indexOf('عياد') > -1; }).length;
       var commercial = STATE.listings.filter(function (l) {
-        return l.type.indexOf('محل') > -1 || l.type.indexOf('مكتب') > -1;
+        return String(l.type).indexOf('محل') > -1 || String(l.type).indexOf('مكتب') > -1;
       }).length;
-      stats.innerHTML = [
-        ['<span class="num">' + count + '</span>', 'وحدة معروضة'],
-        ['<span class="num">' + govCount + '</span>', 'محافظة'],
-        ['<span class="num">' + rent + '</span>', 'وحدة للإيجار'],
-        ['<span class="num">' + commercial + '</span>', 'محل / مكتب']
-      ].map(function (s) { return '<div class="stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('');
+      /* بنعرض بس الأرقام اللي فعلاً عندنا؛ صفر مش رقم مفيد */
+      var cards = [
+        ['home', count, T('stat_units', 'وحدة معروضة')],
+        ['map', govCount, T('stat_govs', 'محافظة')],
+        ['area', areaCount, T('stat_areas', 'منطقة')],
+        ['clinic', clinics, T('stat_clinics', 'عيادة')],
+        ['shop', commercial, T('stat_commercial', 'محل / مكتب')]
+      ].filter(function (s) { return s[1] > 0; });
+      stats.innerHTML = cards.map(function (s) {
+        return '<div class="stat"><span class="stat__ico">' + icon(s[0]) + '</span>' +
+          '<b class="num">' + s[1] + '</b><span>' + s[2] + '</span></div>';
+      }).join('');
     }
     var form = $('#home-search');
     if (form) {
@@ -454,6 +604,42 @@
       });
     }
   }
+  /* نقاط تحت شريط الوحدات المختارة (سحب أفقي) */
+  function initRail(rail) {
+    var dots = $('#featured-dots');
+    if (!dots) return;
+    var cards = Array.prototype.slice.call(rail.children);
+    rail.style.setProperty('--rail-cols', Math.min(cards.length || 1, 4));
+    if (cards.length < 2) { dots.hidden = true; dots.innerHTML = ''; return; }
+    function step() {
+      if (cards.length < 2) return rail.clientWidth;
+      return cards[1].offsetLeft - cards[0].offsetLeft;
+    }
+    function pageCount() {
+      var s = step() || rail.clientWidth;
+      return Math.max(1, Math.ceil((rail.scrollWidth - 8) / s));
+    }
+    function paint() {
+      var pages = pageCount();
+      if (dots.children.length !== pages) {
+        var html = '';
+        for (var i = 0; i < pages; i++) html += '<button type="button" aria-label="' + (i + 1) + '"></button>';
+        dots.innerHTML = html;
+      }
+      var idx = Math.round(Math.abs(rail.scrollLeft) / (step() || 1));
+      Array.prototype.forEach.call(dots.children, function (b, i) {
+        b.className = i === idx ? 'is-on' : '';
+      });
+      dots.hidden = pages < 2;
+    }
+    Array.prototype.forEach.call(dots.children, function (b, i) {
+      b.addEventListener('click', function () { rail.scrollTo({ left: i * step() * (rail.dir === 'rtl' ? -1 : 1), behavior: 'smooth' }); });
+    });
+    rail.addEventListener('scroll', function () { window.requestAnimationFrame(paint); }, { passive: true });
+    window.addEventListener('resize', paint);
+    paint();
+  }
+
   function uniq(arr) {
     var seen = {}, out = [];
     arr.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
@@ -469,9 +655,12 @@
       gov: params.get('gov') || '',
       area: params.get('area') || '',
       type: params.get('type') || '',
-      purpose: params.get('purpose') || '',
+      purpose: '',
       min: params.get('min') || '',
       max: params.get('max') || '',
+      instMin: params.get('instMin') || '',
+      instMax: params.get('instMax') || '',
+      downMax: params.get('downMax') || '',
       rooms: params.get('rooms') || '',
       sort: params.get('sort') || 'featured',
       shown: 9
@@ -483,13 +672,22 @@
     var maxInput = $('#f-max');
     var roomsSel = $('#f-rooms');
     var sortSel = $('#f-sort');
+    var instMinEl = $('#f-inst-min');
+    var instMaxEl = $('#f-inst-max');
+    var downEl = $('#f-down-max');
+    var instField = $('#f-inst-field');
+    var downField = $('#f-down-field');
+    var hasInst = STATE.listings.some(function (l) { return l.installment > 0; });
+    var hasDown = STATE.listings.some(function (l) { return l.downpayment > 0; });
+    if (instField) instField.hidden = !hasInst;
+    if (downField) downField.hidden = !hasDown;
 
     var govs = uniq(STATE.listings.map(function (l) { return l.governorate; }));
-    if (govSel) govSel.innerHTML = '<option value="">كل المحافظات</option>' + govs.map(function (g) {
+    if (govSel) govSel.innerHTML = '<option value="">' + esc(T('opt_all_gov', 'كل المحافظات')) + '</option>' + govs.map(function (g) {
       return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
     }).join('');
     if (roomsSel) {
-      roomsSel.innerHTML = '<option value="">أي عدد</option>' + [1, 2, 3, 4, 5].map(function (n) {
+      roomsSel.innerHTML = '<option value="">' + esc(T('opt_any_rooms', 'أي عدد')) + '</option>' + [1, 2, 3, 4, 5].map(function (n) {
         return '<option value="' + n + '">' + n + '+</option>';
       }).join('');
     }
@@ -497,7 +695,7 @@
       if (!areaSel) return;
       var pool = F.gov ? STATE.listings.filter(function (l) { return l.governorate === F.gov; }) : STATE.listings;
       var areas = uniq(pool.map(function (l) { return l.area; }));
-      areaSel.innerHTML = '<option value="">كل المناطق</option>' + areas.map(function (a) {
+      areaSel.innerHTML = '<option value="">' + esc(T('opt_all_areas', 'كل المناطق')) + '</option>' + areas.map(function (a) {
         return '<option value="' + esc(a) + '">' + esc(a) + '</option>';
       }).join('');
       if (F.area && areas.indexOf(F.area) > -1) areaSel.value = F.area;
@@ -508,6 +706,9 @@
     if (roomsSel) roomsSel.value = F.rooms;
     if (sortSel) sortSel.value = F.sort;
     if (govSel) govSel.value = F.gov;
+    if (instMinEl) instMinEl.value = F.instMin;
+    if (instMaxEl) instMaxEl.value = F.instMax;
+    if (downEl) downEl.value = F.downMax;
     fillAreas();
 
     /* شرائح النوع والغرض */
@@ -539,6 +740,9 @@
       if (areaSel) F.area = areaSel.value;
       if (minInput) F.min = minInput.value;
       if (maxInput) F.max = maxInput.value;
+      if (instMinEl) F.instMin = instMinEl.value;
+      if (instMaxEl) F.instMax = instMaxEl.value;
+      if (downEl) F.downMax = downEl.value;
       if (roomsSel) F.rooms = roomsSel.value;
       if (sortSel) F.sort = sortSel.value;
       F.shown = 9;
@@ -557,14 +761,20 @@
     }
     if (minInput) minInput.addEventListener('change', readForm);
     if (maxInput) maxInput.addEventListener('change', readForm);
+    if (instMinEl) instMinEl.addEventListener('change', readForm);
+    if (instMaxEl) instMaxEl.addEventListener('change', readForm);
+    if (downEl) downEl.addEventListener('change', readForm);
     var reset = $('#f-reset');
     if (reset) reset.addEventListener('click', function (e) {
       e.preventDefault();
-      F = { q: '', gov: '', area: '', type: '', purpose: '', min: '', max: '', rooms: '', sort: 'featured', shown: 9 };
+      F = { q: '', gov: '', area: '', type: '', purpose: '', min: '', max: '', instMin: '', instMax: '', downMax: '', rooms: '', sort: 'featured', shown: 9 };
       if (qInput) qInput.value = '';
       if (govSel) govSel.value = '';
       if (minInput) minInput.value = '';
       if (maxInput) maxInput.value = '';
+      if (instMinEl) instMinEl.value = '';
+      if (instMaxEl) instMaxEl.value = '';
+      if (downEl) downEl.value = '';
       if (roomsSel) roomsSel.value = '';
       if (sortSel) sortSel.value = 'featured';
       $$('[data-chips] .chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
@@ -582,7 +792,7 @@
       toggle.addEventListener('click', function () {
         var open = fbody.classList.toggle('is-collapsed') === false;
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? 'إخفاء الفلاتر' : 'إظهار الفلاتر';
+        toggle.textContent = open ? T('filters_hide', 'إخفاء الفلاتر') : T('filters_show', 'إظهار الفلاتر');
       });
     }
     render();
@@ -593,33 +803,73 @@
     return function () { clearTimeout(t); t = setTimeout(fn, ms); };
   }
 
-  function filtered() {
-    var q = norm(F.q);
-    var min = F.min === '' ? null : num(F.min);
-    var max = F.max === '' ? null : num(F.max);
-    var rooms = F.rooms === '' ? null : num(F.rooms);
+  function blank(v) { return v === '' || v == null; }
+  function filtered(Fx) {
+    var f = Fx || F;
+    var q = norm(f.q);
+    var min = blank(f.min) ? null : num(f.min);
+    var max = blank(f.max) ? null : num(f.max);
+    var rooms = blank(f.rooms) ? null : num(f.rooms);
+    var instMin = blank(f.instMin) ? null : num(f.instMin);
+    var instMax = blank(f.instMax) ? null : num(f.instMax);
+    var downMax = blank(f.downMax) ? null : num(f.downMax);
     var out = STATE.listings.filter(function (l) {
-      if (F.gov && l.governorate !== F.gov) return false;
-      if (F.area && l.area !== F.area) return false;
-      if (F.type && l.type !== F.type) return false;
-      if (F.purpose && l.purpose !== F.purpose) return false;
+      if (f.gov && l.governorate !== f.gov) return false;
+      if (f.area && l.area !== f.area) return false;
+      if (f.type && l.type !== f.type) return false;
+      if (f.purpose && l.purpose !== f.purpose) return false;
       if (rooms !== null && l.rooms < rooms) return false;
       if (min !== null && l.price < min) return false;
       if (max !== null && l.price > max) return false;
+      if (instMin !== null && !(l.installment >= instMin)) return false;
+      if (instMax !== null && !(l.installment > 0 && l.installment <= instMax)) return false;
+      if (downMax !== null && !(l.downpayment > 0 && l.downpayment <= downMax)) return false;
       if (q) {
         var hay = norm([l.title, l.code, l.governorate, l.area, l.type, l.description, (l.features || []).join(' ')].join(' '));
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
-    if (F.sort === 'price-asc') out.sort(function (a, b) { return a.price - b.price; });
-    else if (F.sort === 'price-desc') out.sort(function (a, b) { return b.price - a.price; });
-    else if (F.sort === 'size-desc') out.sort(function (a, b) { return b.size - a.size; });
+    return sortList(out, f.sort);
+  }
+
+  function sortList(out, sort) {
+    if (sort === 'price-asc') out.sort(function (a, b) { return a.price - b.price; });
+    else if (sort === 'price-desc') out.sort(function (a, b) { return b.price - a.price; });
+    else if (sort === 'size-desc') out.sort(function (a, b) { return b.size - a.size; });
     else out.sort(function (a, b) {
       if (a.featured !== b.featured) return a.featured === 'نعم' ? -1 : 1;
       return 0;
     });
     return out;
+  }
+
+  /* لو الفلاتر مرجّعتش حاجة، بنعرض أقرب الوحدات المتاحة بهدوء
+     (بنوسّع: المنطقة، ثم السعر، ثم القسط، ثم النوع، وبعدها الباقي) */
+  var RELAX_STEPS = [
+    ['area'],
+    ['min', 'max'],
+    ['instMin', 'instMax', 'downMax'],
+    ['type'],
+    ['gov', 'area'],
+    ['rooms'],
+    ['purpose'],
+    ['q']
+  ];
+  var FILTER_KEYS = ['q', 'gov', 'area', 'type', 'purpose', 'min', 'max', 'instMin', 'instMax', 'downMax', 'rooms'];
+  function hasAnyFilter() {
+    for (var i = 0; i < FILTER_KEYS.length; i++) { if (F[FILTER_KEYS[i]]) return true; }
+    return false;
+  }
+  function nearestList() {
+    var trial = {};
+    for (var k in F) trial[k] = F[k];
+    for (var i = 0; i < RELAX_STEPS.length; i++) {
+      for (var j = 0; j < RELAX_STEPS[i].length; j++) trial[RELAX_STEPS[i][j]] = '';
+      var r = filtered(trial);
+      if (r.length) return r;
+    }
+    return [];
   }
 
   function render() {
@@ -629,21 +879,25 @@
     var more = $('#more');
     if (!grid) return;
     var list = filtered();
+    if (!list.length && hasAnyFilter()) list = nearestList();
     var slice = list.slice(0, F.shown);
     grid.innerHTML = slice.map(function (l) { return card(l); }).join('');
     if (countEl) {
       countEl.innerHTML = list.length
-        ? 'عدد النتائج: <span class="num">' + list.length + '</span> وحدة' + (list.length > slice.length ? ' — بيظهر <span class="num">' + slice.length + '</span>' : '')
-        : 'مفيش نتائج مطابقة';
+        ? (list.length === 1
+            ? T('results_count_one', 'عدد النتائج: <span class="num">1</span> وحدة', { n: 1 })
+            : T('results_count', 'عدد النتائج: <span class="num">{n}</span> وحدة', { n: list.length })) +
+          (list.length > slice.length ? T('results_partial', ' — بيظهر <span class="num">{shown}</span>', { shown: slice.length }) : '')
+        : T('no_results', 'مفيش نتائج مطابقة');
     }
-    if (empty) empty.hidden = list.length > 0;
+    if (empty) empty.hidden = list.length > 0 || STATE.source === 'error';
     if (more) more.hidden = list.length <= slice.length;
     syncUrl();
   }
 
   function syncUrl() {
     var p = new URLSearchParams();
-    ['q', 'gov', 'area', 'type', 'purpose', 'min', 'max', 'rooms'].forEach(function (k) {
+    ['q', 'gov', 'area', 'type', 'purpose', 'min', 'max', 'instMin', 'instMax', 'downMax', 'rooms'].forEach(function (k) {
       if (F[k]) p.set(k, F[k]);
     });
     if (F.sort && F.sort !== 'featured') p.set('sort', F.sort);
@@ -659,12 +913,16 @@
     var notFound = $('#not-found');
     var l = STATE.listings.filter(function (x) { return String(x.code) === code; })[0];
     if (!l) {
+      var sk = document.getElementById('detail-skel');
+      if (sk) sk.hidden = true;
       if (wrap) wrap.hidden = true;
       if (notFound) notFound.hidden = false;
       var link = $('#back-to-listings');
       if (link) link.href = 'listings.html';
       return;
     }
+    var skel = document.getElementById('detail-skel');
+    if (skel) skel.hidden = true;
     if (wrap) wrap.hidden = false;
     if (notFound) notFound.hidden = true;
     window.__CURRENT_LISTING = l;
@@ -672,48 +930,80 @@
     var crumbs = $('#crumb-title');
     if (crumbs) crumbs.textContent = l.title;
 
+    var imgs = imagesOf(l);
     var gallery = $('#gallery');
-    if (gallery) gallery.innerHTML = mediaMarkup(l);
+    var thumbs = $('#gallery-thumbs');
+    if (gallery) {
+      if (!imgs.length) {
+        gallery.innerHTML = fallbackMedia(l);
+      } else {
+        gallery.innerHTML = '<div class="gallery-main"><img src="' + esc(imgs[0]) + '" alt="' + esc(l.title) +
+          '" data-img-code="' + esc(l.code) + '" data-fb="' + fallbackPhoto(l) + '"></div>' +
+          (imgs.length > 1 ? '<span class="gallery-count">' + icon('images') +
+            '<span class="num">' + imgs.length + '</span> ' + esc(T('gallery_photos', 'صور')) + '</span>' : '');
+      }
+    }
+    if (thumbs) {
+      if (imgs.length > 1) {
+        thumbs.hidden = false;
+        thumbs.innerHTML = imgs.map(function (u, i) {
+          return '<button type="button" data-shot="' + esc(u) + '" aria-current="' + (i === 0 ? 'true' : 'false') + '">' +
+            '<img src="' + esc(u) + '" alt="" loading="lazy" data-fb="' + fallbackPhoto(l) + '"></button>';
+        }).join('');
+        thumbs.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-shot]');
+          if (!b) return;
+          var main = gallery.querySelector('.gallery-main img');
+          if (main) main.src = b.getAttribute('data-shot');
+          $$('button', thumbs).forEach(function (x) { x.setAttribute('aria-current', String(x === b)); });
+        });
+      } else {
+        thumbs.hidden = true;
+        thumbs.innerHTML = '';
+      }
+    }
     var title = $('#l-title');
     if (title) title.textContent = l.title;
     var loc = $('#l-loc');
-    if (loc) loc.innerHTML = ICON.pin + '<span>' + esc(l.governorate) + (l.area ? ' • ' + esc(l.area) : '') + '</span>';
+    if (loc) loc.innerHTML = icon('pin') + '<span>' + esc(l.governorate) + (l.area ? ' • ' + esc(l.area) : '') + '</span>';
     var badges = $('#l-badges');
     if (badges) {
-      var b = '<span class="badge ' + (l.purpose === 'إيجار' ? 'badge--rent' : 'badge--sale') + '">' + esc(l.purpose) + '</span>';
-      b += '<span class="badge">كود <span class="num">' + esc(l.code) + '</span></span>';
-      if (l.status) b += '<span class="badge">' + esc(l.status) + '</span>';
+      var b = isRent(l) ? '' : '<span class="badge badge--sale">' + esc(T('purpose_sale_badge', 'للبيع')) + '</span>';
+      b += '<span class="badge">' + esc(T('label_code', 'كود')) + ' <span class="num">' + esc(l.code) + '</span></span>';
+      if (l.status) b += '<span class="badge">' + esc(statusText(l.status)) + '</span>';
       badges.innerHTML = b;
     }
     var priceEl = $('#l-price');
     if (priceEl) priceEl.textContent = priceLabel(l);
     var priceSub = $('#l-price-sub');
-    if (priceSub) priceSub.textContent = l.purpose === 'إيجار' ? 'سعر الإيجار' : 'سعر البيع' + (l.size ? ' — ' + fmt(Math.round(l.price / l.size)) + ' ج.م للمتر' : '');
+    if (priceSub) priceSub.textContent = (isRent(l) || !l.size)
+      ? T('price_sub', 'السعر')
+      : T('price_sub_sale', 'سعر البيع') + ' — ' + fmt(Math.round(l.price / l.size)) + T('per_sqm', ' ج.م للمتر');
     var specs = $('#l-specs');
     if (specs) {
       var rows = [
-        ['النوع', l.type],
-        ['المساحة', l.size ? fmt(l.size) + ' م²' : '—'],
-        ['الغرف', l.rooms ? l.rooms : '—'],
-        ['الحمامات', l.baths ? l.baths : '—'],
-        ['الدور', l.floor || '—'],
-        ['المحافظة', l.governorate]
+        [T('label_unit_type', 'النوع'), l.type],
+        [T('label_area_spec', 'المساحة'), l.size ? fmt(l.size) + ' ' + T('unit_sqm', 'م²') : '—'],
+        [T('label_rooms_spec', 'الغرف'), l.rooms ? l.rooms : '—'],
+        [T('label_baths_spec', 'الحمامات'), l.baths ? l.baths : '—'],
+        [T('label_floor_spec', 'الدور'), l.floor || '—'],
+        [T('label_gov_spec', 'المحافظة'), l.governorate]
       ];
       specs.innerHTML = rows.map(function (r) {
         return '<div class="spec"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
       }).join('');
     }
     var desc = $('#l-desc');
-    if (desc) desc.textContent = l.description || 'مفيش وصف مضاف للوحدة دي. كلمنا ونبعتلك كل التفاصيل.';
+    if (desc) desc.textContent = l.description || T('desc_empty', 'مفيش وصف مضاف للوحدة دي. كلمنا ونبعتلك كل التفاصيل.');
     var feats = $('#l-features');
     if (feats) {
       feats.innerHTML = (l.features && l.features.length)
-        ? l.features.map(function (f) { return '<li>' + ICON.check + '<span>' + esc(f) + '</span></li>'; }).join('')
-        : '<li>' + ICON.check + '<span>التفاصيل الكاملة عند التواصل</span></li>';
+        ? l.features.map(function (f) { return '<li>' + icon('check') + '<span>' + esc(f) + '</span></li>'; }).join('')
+        : '<li>' + icon('check') + '<span>' + esc(T('feat_empty', 'التفاصيل الكاملة عند التواصل')) + '</span></li>';
     }
     var waBtn = $('#l-wa');
     if (waBtn) {
-      waBtn.href = waLink('مرحبًا، أنا مهتم بالوحدة: ' + l.title + ' (كود ' + l.code + ')');
+      waBtn.href = waLink(T('wa_unit', 'مرحبًا، أنا مهتم بالوحدة: {title} (كود {code})', { title: l.title, code: l.code }));
     }
     var callBtn = $('#l-call');
     if (callBtn) callBtn.href = telLink();
@@ -725,7 +1015,8 @@
           navigator.share({ title: l.title, url: url }).catch(function () {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(function () {
-            shareBtn.textContent = 'تم نسخ الرابط ✓';
+            var lbl = shareBtn.querySelector('span') || shareBtn;
+            lbl.textContent = T('copied', 'تم نسخ الرابط ✓');
           }).catch(function () {});
         }
       });
@@ -753,7 +1044,7 @@
       form.setAttribute('data-listing-price', priceLabel(l));
       form.setAttribute('data-listing-url', location.href);
       var ctx = $('#form-context');
-      if (ctx) ctx.textContent = l.title + ' — كود ' + l.code;
+      if (ctx) ctx.textContent = l.title + T('ctx_code', ' — كود ') + l.code;
     }
   }
 
@@ -761,7 +1052,7 @@
   function initContactPage() {
     var sel = $('#c-listing');
     if (sel) {
-      var opts = ['<option value="">استفسار عام (مش عن وحدة معينة)</option>'].concat(
+      var opts = ['<option value="">' + esc(T('opt_general', 'استفسار عام (مش عن وحدة معينة)')) + '</option>'].concat(
         STATE.listings.map(function (l) {
           return '<option value="' + esc(l.code) + '">' + esc(l.title) + ' — ' + esc(l.governorate) + '</option>';
         })
@@ -772,11 +1063,11 @@
       sel.addEventListener('change', function () {
         var l = STATE.listings.filter(function (x) { return x.code === sel.value; })[0];
         var ctx = $('#form-context');
-        if (ctx) ctx.textContent = l ? (l.title + ' — كود ' + l.code) : '';
+        if (ctx) ctx.textContent = l ? (l.title + T('ctx_code', ' — كود ') + l.code) : '';
       });
       var l0 = STATE.listings.filter(function (x) { return x.code === sel.value; })[0];
       var ctx0 = $('#form-context');
-      if (ctx0 && l0) ctx0.textContent = l0.title + ' — كود ' + l0.code;
+      if (ctx0 && l0) ctx0.textContent = l0.title + T('ctx_code', ' — كود ') + l0.code;
     }
   }
 
@@ -806,10 +1097,10 @@
     }
     var name = (nameEl && nameEl.value || '').trim();
     var phoneRaw = (phoneEl && phoneEl.value || '').trim();
-    var phone = phoneRaw.replace(/[\s\-()]/g, '');
-    if (name.length < 3) { show('err', 'اكتب اسمك بالكامل (3 حروف على الأقل).'); nameEl && nameEl.focus(); return; }
+    var phone = toLatinDigits(phoneRaw).replace(/[\s\-()]/g, '');
+    if (name.length < 3) { show('err', esc(T('err_name', 'اكتب اسمك بالكامل (3 حروف على الأقل).'))); nameEl && nameEl.focus(); return; }
     if (!/^(?:\+?20|0020|0)?1[0125]\d{8}$/.test(phone)) {
-      show('err', 'رقم الموبايل مش صحيح. اكتبه بالشكل ده: 01xxxxxxxxx');
+      show('err', esc(T('err_phone', 'رقم الموبايل مش صحيح. اكتبه بالشكل ده: 01xxxxxxxxx')));
       phoneEl && phoneEl.focus();
       return;
     }
@@ -847,21 +1138,21 @@
       }).format(now)
     };
 
-    var waText = 'مرحبًا، أنا ' + name + ' (' + phone + ').' +
-      (listingTitle ? ' مهتم بالوحدة: ' + listingTitle + ' — كود ' + listingCode + '.' : ' عايز أستفسر عن وحدات متاحة.') +
+    var waText = (listingTitle
+      ? T('wa_lead_unit', 'مرحبًا، أنا {name} ({phone}). مهتم بالوحدة: {title} — كود {code}.', { name: name, phone: phone, title: listingTitle, code: listingCode })
+      : T('wa_lead_general', 'مرحبًا، أنا {name} ({phone}). عايز أستفسر عن وحدات متاحة عندكم.', { name: name, phone: phone })) +
       (payload.message ? ' ' + payload.message : '');
 
     var target = CFG.WEBHOOK_URL || CFG.API_URL;
     var viaScript = !CFG.WEBHOOK_URL && !!CFG.API_URL;
     if (!target) {
-      show('err', 'الإرسال التلقائي مش متظبط لسه. ' +
-        '<a href="' + esc(waLink(waText)) + '" target="_blank" rel="noopener">اضغط هنا وابعتلنا على واتساب</a> ' +
-        'أو اتصل على <a href="' + esc(telLink()) + '">' + esc(CFG.PHONE_DISPLAY || CFG.WHATSAPP) + '</a>.');
+      show('err', T('err_no_target', 'الإرسال التلقائي مش متظبط لسه. <a href="{wa}" target="_blank" rel="noopener">اضغط هنا وابعتلنا على واتساب</a> أو اتصل على <a href="{tel}">{phone}</a>.',
+        { wa: esc(waLink(waText)), tel: esc(telLink()), phone: esc(CFG.PHONE_DISPLAY || CFG.WHATSAPP) }));
       return;
     }
 
     var original = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = 'جاري الإرسال…'; }
+    if (btn) { btn.disabled = true; btn.textContent = T('sending', 'جاري الإرسال…'); }
     if (alertBox) alertBox.className = 'alert';
 
     fetch(target, {
@@ -872,24 +1163,44 @@
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       form.reset();
-      show('ok', 'تم استلام طلبك بنجاح ✓ هنكلمك على <span class="num">' + esc(phone) + '</span> في أقرب وقت.' +
-        (listingCode ? ' (كود الوحدة: <span class="num">' + esc(listingCode) + '</span>)' : ''));
+      show('ok', T('ok_lead', 'تم استلام طلبك بنجاح ✓ هنكلمك على <span class="num">{phone}</span> في أقرب وقت.', { phone: esc(phone) }) +
+        (listingCode ? T('ok_lead_code', ' (كود الوحدة: <span class="num">{code}</span>)', { code: esc(listingCode) }) : ''));
       if (btn) { btn.disabled = false; btn.textContent = original; }
     }).catch(function () {
-      show('err', 'حصلت مشكلة في الإرسال. ' +
-        '<a href="' + esc(waLink(waText)) + '" target="_blank" rel="noopener">ابعتلنا على واتساب بضغطة</a> ' +
-        'أو اتصل على <a href="' + esc(telLink()) + '">' + esc(CFG.PHONE_DISPLAY || CFG.WHATSAPP) + '</a>.');
+      show('err', T('err_send', 'حصلت مشكلة في الإرسال. <a href="{wa}" target="_blank" rel="noopener">ابعتلنا على واتساب بضغطة</a> أو اتصل على <a href="{tel}">{phone}</a>.',
+        { wa: esc(waLink(waText)), tel: esc(telLink()), phone: esc(CFG.PHONE_DISPLAY || CFG.WHATSAPP) }));
       if (btn) { btn.disabled = false; btn.textContent = original; }
     });
   }
 
   /* ---------------- العناصر المشتركة ---------------- */
   function initChrome() {
+    /* لو صورة الوحدة مش موجودة أو الرابط واقع، بنرسم الصورة البديلة بدالها */
+    document.addEventListener('error', function (e) {
+      var img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.getAttribute('data-img-code')) return;
+      var code = img.getAttribute('data-img-code');
+      var found = STATE.listings.filter(function (x) { return String(x.code) === code; })[0];
+      var fb = img.getAttribute('data-fb') || (found ? fallbackPhoto(found) : '');
+      if (fb && img.getAttribute('src') !== fb) {
+        img.setAttribute('src', fb);
+        /* بنعلّم إنها صورة توضيحية عشان محدش يفتكرها صورة الوحدة */
+        var host = img.parentNode;
+        if (host && !host.querySelector('.ph__tag')) {
+          host.insertAdjacentHTML('beforeend', '<span class="ph__tag">' + esc(T('img_tag', 'صورة توضيحية')) + '</span>');
+        }
+        return;
+      }
+      if (!found || !img.parentNode) return;
+      /* لو حتى الصورة البديلة فشلت: نرسم صورة توضيحية */
+      img.insertAdjacentHTML('afterend', placeholderFor(found));
+      img.parentNode.removeChild(img);
+    }, true);
     $$('[data-brand]').forEach(function (el) { el.textContent = CFG.BRAND; });
     $$('[data-phone-display]').forEach(function (el) { el.textContent = CFG.PHONE_DISPLAY || CFG.WHATSAPP; });
     $$('[data-phone-link]').forEach(function (el) { el.href = telLink(); });
     $$('[data-wa-link]').forEach(function (el) {
-      el.href = waLink('مرحبًا، عايز أستفسر عن وحدات متاحة عندكم.');
+      el.href = waLink(T('wa_general', 'مرحبًا، عايز أستفسر عن وحدات متاحة عندكم.'));
       el.target = '_blank';
       el.rel = 'noopener';
     });
@@ -908,6 +1219,29 @@
         toggle.setAttribute('aria-expanded', String(open));
       });
     }
+    /* المفضلة: زر القلب في الكروت */
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-fav]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      var on = toggleFav(btn.getAttribute('data-fav'));
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? T('fav_remove', 'شيل من المفضلة') : T('fav_add', 'أضف للمفضلة'));
+      btn.innerHTML = icon(on ? 'heartFill' : 'heart');
+      if (window.AQ && AQ.syncChrome) AQ.syncChrome();
+      if (window.AQ && AQ.toast) AQ.toast(on ? T('fav_toast_add', 'اتضافت للمفضلة') : T('fav_toast_remove', 'اتشالت من المفضلة'));
+    });
+    /* نقاط صور الكارت بتتحرك مع السحب */
+    document.addEventListener('scroll', function (e) {
+      var strip = e.target;
+      if (!strip || !strip.getAttribute || !strip.getAttribute('data-strip')) return;
+      var media = strip.parentNode;
+      var dots = media ? media.querySelector('[data-dots]') : null;
+      if (!dots) return;
+      var idx = Math.round(Math.abs(strip.scrollLeft) / (strip.clientWidth || 1));
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.className = i === idx ? 'is-on' : ''; });
+    }, true);
+
     var path = location.pathname.split('/').pop() || 'index.html';
     $$('.nav a, .mobile-nav a').forEach(function (a) {
       var href = a.getAttribute('href') || '';
@@ -926,22 +1260,38 @@
     listingUrl: listingUrl,
     waLink: waLink,
     esc: esc,
-    card: card
+    card: card,
+    fallbackPhoto: fallbackPhoto
   };
 
   /* ---------------- التشغيل ---------------- */
+  function paintPage(page) {
+    dataNote();
+    if (page === 'home') initHome();
+    if (page === 'listings') initListings();
+    if (page === 'listing') initListingPage();
+    if (page === 'contact') initContactPage();
+    initLeadForms();
+    document.documentElement.setAttribute('data-ready', '1');
+    try { document.dispatchEvent(new CustomEvent('aq:listings')); } catch (e) {}
+  }
+
   function boot() {
     initChrome();
     var page = document.body.getAttribute('data-page');
     var force = new URLSearchParams(location.search).get('fresh') === '1';
+    /* أول رسم من لقطة البناء: مفيش انتظار للشبكة */
+    if (!force && !readCache()) {
+      var snap = snapshotListings();
+      if (snap) {
+        STATE.listings = dropRent(snap);
+        STATE.source = 'sheet';
+        STATE.fromSnapshot = true;
+        paintPage(page);
+      }
+    }
     loadListings(force).then(function () {
-      dataNote();
-      if (page === 'home') initHome();
-      if (page === 'listings') initListings();
-      if (page === 'listing') initListingPage();
-      if (page === 'contact') initContactPage();
-      initLeadForms();
-      document.documentElement.setAttribute('data-ready', '1');
+      paintPage(page);
     });
   }
 

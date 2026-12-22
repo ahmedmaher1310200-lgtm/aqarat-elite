@@ -1,0 +1,15 @@
+Hero + CTA + placeholder photos: Pexels (free for commercial use, no attribution required).
+hero.jpg      https://www.pexels.com/photo/modern-apartment-complex-with-green-landscape-34450819/
+cta.jpg       https://www.pexels.com/photo/modern-apartment-complex-with-lush-courtyard-35270747/
+u1.jpg        https://www.pexels.com/photo/34308453/
+u2.jpg        https://www.pexels.com/photo/39076299/
+u3.jpg        https://www.pexels.com/photo/38490355/
+u4.jpg        https://www.pexels.com/photo/35270747/
+
+Icons: Bootstrap Icons 1.11.3 (MIT) - inlined as SVG in assets/js/icons.js
+Font: IBM Plex Sans Arabic (SIL Open Font License 1.1) - self-hosted in assets/fonts/
+
+Hero candidates (pick one):
+A  hero_a.jpg  https://www.pexels.com/photo/modern-residential-villas-in-dubai-overview-31771226/
+B  hero_b.jpg  https://www.pexels.com/photo/modern-residential-complex-under-blue-sky-36355687/
+C  hero_d.jpg  https://www.pexels.com/photo/modern-residential-complex-with-gardens-33414224/

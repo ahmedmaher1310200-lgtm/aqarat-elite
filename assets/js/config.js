@@ -49,8 +49,7 @@ API_URL: 'https://script.google.com/macros/s/AKfycbwHB0Vh1-GMNf_CViKlxtDJDqBylZ2
 
   // رابط ويب هوك المساعد الذكي من n8n (Production URL)
   // مثال: https://n8n.example.com/webhook/ai-chat
-  // متسيبوش فاضي: لو فاضي، زرار الشات مش هيظهر في الموقع خالص.
-  // الرابط ده هو نفس رابط سكربت جوجل بتاعك (الـ /exec).
+  // لو سيبه فاضي، الشات مش هيظهر في الموقع خالص.
   AI_CHAT_URL: 'https://script.google.com/macros/s/AKfycbwHB0Vh1-GMNf_CViKlxtDJDqBylZ2AwY_NUBvD31Wrzm77K92OFH1rpKTCIxpEaUs/exec',
 
   // عدد رسايل المحادثة اللي بتتبعت للموديل كسياق (آخر N رسالة)

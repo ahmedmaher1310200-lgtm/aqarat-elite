@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.altaqwa-realestate.com/sitemap.xml
